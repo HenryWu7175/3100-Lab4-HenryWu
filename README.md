@@ -2,6 +2,10 @@
 
 ## Smart Assets final project
 
+The combined application is deployed at [Smart Assets](https://app-processor-wc4fyxp7vq-uc.a.run.app/index.php).
+
+This project was developed with help from Codex and Gemini.
+
 Run the standalone final project from PowerShell:
 
 ```powershell
