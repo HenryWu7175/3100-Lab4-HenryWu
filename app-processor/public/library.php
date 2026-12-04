@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__) . '/shared/Auth.php';
+require dirname(__DIR__) . '/src/Auth.php';
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 $db = connect_database();

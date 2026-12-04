@@ -11,7 +11,7 @@ The final project will run alongside Lab 4. Lab 4 uses `docker-compose.yml` on p
 | `docker-compose.smart-assets.yml` | Local web app, worker, and PostgreSQL services |
 | `app-processor/` | PHP/Apache image, Bootstrap 5 dashboard, upload, status, and search endpoints |
 | `ai-worker/` | Worker image, local queue poller, Pub/Sub push endpoint, and asset processing |
-| `shared/` | PDO connection, storage adapter, and shared queue operations |
+| `src/` | PDO connection, storage adapter, and shared queue operations |
 | `sql/migrations/` | Versioned PostgreSQL migrations. Compose uses the first migration to initialize a fresh local database. |
 | `cloudbuild.smart-assets.yaml` | Tests, image publication, database migration, and Cloud Run deployment |
 
@@ -38,7 +38,7 @@ Use `docker compose --env-file .env.smart-assets.local -f docker-compose.smart-a
 
 ## Phase 2 — Storage and event decoupling
 
-- Add a `StorageAdapter` in `shared/`. Use `ENV_MODE=LOCAL` to write to the shared volume at `/var/www/html/storage/uploads/<uuid>_<name>` and `ENV_MODE=CLOUD` to write the same object name to a private GCS bucket.
+- Add a `StorageAdapter` in `src/`. Use `ENV_MODE=LOCAL` to write to the shared volume at `/var/www/html/storage/uploads/<uuid>_<name>` and `ENV_MODE=CLOUD` to write the same object name to a private GCS bucket.
 - Create and commit the asset row before writing to GCS so the finalized-object event can always find it. Record a storage failure if the upload fails, and make that state visible in the dashboard.
 - Configure the bucket to send `OBJECT_FINALIZE` notifications to `asset-upload-topic`. Route authenticated Pub/Sub pushes to the worker.
 - Implement `ai-worker/worker.php` to validate the push envelope, check the bucket and object name, extract the UUID, and claim the row before running the mock processor. Acknowledge completed replays and permanent failures with HTTP 200. Return a retryable response for transient errors or an active incomplete claim so processing can recover after the lease expires.

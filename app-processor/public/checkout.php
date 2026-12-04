@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__) . '/shared/Auth.php';
+require dirname(__DIR__) . '/src/Auth.php';
 $db = connect_database(); start_auth_session($db); $userId = require_user();
 header('Cache-Control: no-store');
 $plans = ['tier_1' => ['Tier 1', 'Free', 1], 'tier_2' => ['Tier 2', '$5/month', 2], 'tier_3' => ['Tier 3', '$10/month', 3]];

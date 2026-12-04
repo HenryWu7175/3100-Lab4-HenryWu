@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/shared/Database.php';
+require __DIR__ . '/src/Database.php';
 
 $files = glob(__DIR__ . '/migrations/*.sql');
 if (!$files) {

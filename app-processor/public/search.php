@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-require dirname(__DIR__) . '/shared/Auth.php';
-require dirname(__DIR__) . '/shared/AssetSearch.php';
+require dirname(__DIR__) . '/src/Auth.php';
+require dirname(__DIR__) . '/src/AssetSearch.php';
 
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
@@ -60,7 +60,7 @@ if ($hasImage) {
 }
 
 try {
-    require_once dirname(__DIR__) . '/shared/VertexAi.php';
+    require_once dirname(__DIR__) . '/src/VertexAi.php';
     $vertex = new VertexAi();
     if ($hasImage) {
         $bytes = file_get_contents($image['tmp_name']);

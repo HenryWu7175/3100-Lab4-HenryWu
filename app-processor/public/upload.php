@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-require dirname(__DIR__) . '/shared/Auth.php';
-require dirname(__DIR__) . '/shared/StorageAdapter.php';
-require dirname(__DIR__) . '/shared/Quota.php';
+require dirname(__DIR__) . '/src/Auth.php';
+require dirname(__DIR__) . '/src/StorageAdapter.php';
+require dirname(__DIR__) . '/src/Quota.php';
 header('Content-Type: application/json');
 $db = connect_database();
 start_auth_session($db);

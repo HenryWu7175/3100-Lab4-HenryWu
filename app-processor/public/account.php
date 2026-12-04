@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__) . '/shared/Auth.php';
+require dirname(__DIR__) . '/src/Auth.php';
 $db = connect_database();
 start_auth_session($db);
 $userId = require_user();

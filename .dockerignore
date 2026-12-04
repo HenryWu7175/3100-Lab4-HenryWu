@@ -3,14 +3,10 @@
 !app-processor/**
 !ai-worker/
 !ai-worker/**
-!shared/
-!shared/**
+!src/
+!src/**
 !composer.json
 !composer.lock
 !sql/
 !sql/migrations/
 !sql/migrations/**
-!www/
-!www/GoogleAuthenticator.php
-!www/PHPMailer/
-!www/PHPMailer/**

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 // Run only after stopping all upload requests and workers for this database.
-require __DIR__ . '/shared/Database.php';
+require __DIR__ . '/src/Database.php';
 if (($argv[1] ?? '') !== '--confirm-uploads-stopped') {
     fwrite(STDERR, "Stop uploads and workers first, then pass --confirm-uploads-stopped.\n");
     exit(1);

@@ -6,7 +6,7 @@ set -eu
 : "${TEST_NAMESPACE:?Set TEST_NAMESPACE to a unique Docker name}"
 database="$TEST_NAMESPACE-db"
 
-docker run --rm "$APP_IMAGE" sh -euc 'find public shared -name "*.php" -type f -exec php -l {} +'
+docker run --rm "$APP_IMAGE" sh -euc 'find public src -name "*.php" -type f -exec php -l {} +'
 docker run --rm "$WORKER_IMAGE" sh -euc 'php -l migrate.php; php -l AssetProcessor.php; php -l local_poller.php; php -l public/worker.php'
 docker network create --internal "$TEST_NAMESPACE" >/dev/null
 trap 'docker rm -f "$database" >/dev/null 2>&1 || :; docker network rm "$TEST_NAMESPACE" >/dev/null 2>&1 || :' EXIT

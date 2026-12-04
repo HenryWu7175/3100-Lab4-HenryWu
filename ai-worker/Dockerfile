@@ -20,7 +20,7 @@ COPY --from=extensions /usr/local/lib/php/extensions/ /usr/local/lib/php/extensi
 COPY --from=extensions /usr/local/etc/php/conf.d/docker-php-ext-pdo_pgsql.ini /usr/local/etc/php/conf.d/
 COPY --from=extensions /usr/local/etc/php/conf.d/docker-php-ext-bcmath.ini /usr/local/etc/php/conf.d/
 WORKDIR /var/www/html
-COPY shared/ ./shared/
+COPY src/ ./src/
 COPY --from=dependencies /app/vendor/ ./vendor/
 COPY ai-worker/*.php ./
 COPY ai-worker/public/ ./public/

@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
-require '/var/www/html/shared/Database.php';
-require '/var/www/html/shared/StorageAdapter.php';
-require '/var/www/html/shared/Quota.php';
+require '/var/www/html/src/Database.php';
+require '/var/www/html/src/StorageAdapter.php';
+require '/var/www/html/src/Quota.php';
 $db = connect_database();
 $insert = $db->prepare("INSERT INTO users (email, password_hash) VALUES (?, 'test') RETURNING id, tier");
 $insert->execute(['quota-' . bin2hex(random_bytes(8)) . '@example.invalid']);
@@ -30,9 +30,9 @@ $reject(1, 409);
 $insert->execute(['quota-race-' . bin2hex(random_bytes(8)) . '@example.invalid']);
 $raceUser = $insert->fetch()['id'];
 $child = <<<'PHP'
-require '/var/www/html/shared/Database.php';
-require '/var/www/html/shared/StorageAdapter.php';
-require '/var/www/html/shared/Quota.php';
+require '/var/www/html/src/Database.php';
+require '/var/www/html/src/StorageAdapter.php';
+require '/var/www/html/src/Quota.php';
 $db = connect_database();
 $id = $db->query('SELECT gen_random_uuid()')->fetchColumn();
 try { reserve_asset($db, $id, 'race', 'image/jpeg', '/race/' . $id, $argv[1], 600000000); exit(0); }

@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-require dirname(__DIR__) . '/shared/Database.php';
-require dirname(__DIR__) . '/shared/StorageAdapter.php';
+require dirname(__DIR__) . '/src/Database.php';
+require dirname(__DIR__) . '/src/StorageAdapter.php';
 require dirname(__DIR__) . '/AssetProcessor.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

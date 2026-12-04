@@ -7,9 +7,9 @@ use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
 
-require '/var/www/html/shared/Database.php';
-require '/var/www/html/shared/AssetSearch.php';
-require '/var/www/html/shared/VertexAi.php';
+require '/var/www/html/src/Database.php';
+require '/var/www/html/src/AssetSearch.php';
+require '/var/www/html/src/VertexAi.php';
 
 function check(bool $condition, string $message): void
 {

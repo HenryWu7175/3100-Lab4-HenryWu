@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-require '/var/www/html/shared/Database.php';
+require '/var/www/html/src/Database.php';
 $server = proc_open(['php', '-S', '127.0.0.1:18081', '-t', '/var/www/html/public'], [0 => ['file', '/dev/null', 'r'], 1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
 if (!is_resource($server)) throw new RuntimeException('Could not start test server');
 register_shutdown_function(function () use ($server): void { proc_terminate($server); proc_close($server); });

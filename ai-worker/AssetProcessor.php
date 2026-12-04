@@ -20,7 +20,7 @@ function complete_asset(PDO $db, array $asset, ?string $error = null): bool
         $error ??= 'Unsupported media type.';
     }
     if ($error === null && getenv('AI_MODE') === 'VERTEX') {
-        require_once __DIR__ . '/shared/VertexAi.php';
+        require_once __DIR__ . '/src/VertexAi.php';
         try {
             $vertex = new VertexAi();
             $metadata = $vertex->extract($asset['storage_uri'], $asset['mime_type'], $metadata['type']);

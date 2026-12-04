@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__) . '/shared/Auth.php';
-require dirname(__DIR__) . '/shared/AccountTokens.php';
-require dirname(__DIR__) . '/shared/AccountMail.php';
-require dirname(__DIR__) . '/shared/GoogleAuthenticator.php';
+require dirname(__DIR__) . '/src/Auth.php';
+require dirname(__DIR__) . '/src/AccountTokens.php';
+require dirname(__DIR__) . '/src/AccountMail.php';
+require dirname(__DIR__) . '/src/GoogleAuthenticator.php';
 $db = connect_database();
 start_auth_session($db);
 header('Cache-Control: no-store');
