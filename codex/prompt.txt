@@ -1,1 +1,0 @@
-create a txt file under codex folder that is named Codex-project-qa-2 that goes over the questions and answers that i have had in this conversation about understanfing this project. 

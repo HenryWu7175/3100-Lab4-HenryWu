@@ -1,4 +1,4 @@
 .env
 /.env.smart-assets.local
 /db_data/
-/Codex-project-qa.txt
+/codex/
