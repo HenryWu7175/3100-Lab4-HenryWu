@@ -25,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } elseif ($old === $tier) {
                     $message = 'The account already has that tier.';
                 } else {
+                    if ($tier === 'tier_1') { $db->prepare('DELETE FROM asset_shares WHERE owner_id = ?')->execute([$target]); }
                     $db->prepare('UPDATE users SET tier = ? WHERE id = ?')->execute([$tier, $target]);
                     $db->prepare('INSERT INTO tier_change_history (user_id, actor_id, old_tier, new_tier) VALUES (?, ?, ?, ?)')->execute([$target, $actorId, $old, $tier]);
                     $message = 'Tier updated.';

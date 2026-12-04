@@ -34,9 +34,11 @@ run_with_db() {
 
 run_with_db postgres -e DB_RUNTIME_ROLE=assets_runtime "$WORKER_IMAGE" php migrate.php
 run_with_db postgres -e DB_RUNTIME_ROLE=assets_runtime "$WORKER_IMAGE" php migrate.php
-test "$(docker exec "$database" psql -U postgres -d smart_assets -Atc 'SELECT count(*) FROM schema_migrations')" = 8
+test "$(docker exec "$database" psql -U postgres -d smart_assets -Atc 'SELECT count(*) FROM schema_migrations')" = 9
 run_with_db assets_runtime "$APP_IMAGE" php < tests/smart-assets-phase3.php
 run_with_db assets_runtime "$APP_IMAGE" php < tests/smart-assets-roles.php
 run_with_db assets_runtime "$APP_IMAGE" php < tests/smart-assets-quota.php
 run_with_db assets_runtime "$APP_IMAGE" php < tests/smart-assets-library.php
 run_with_db assets_runtime "$APP_IMAGE" php < tests/smart-assets-phase3-features.php
+run_with_db assets_runtime "$APP_IMAGE" php < tests/smart-assets-sharing.php
+run_with_db assets_runtime "$APP_IMAGE" php < tests/smart-assets-reports.php

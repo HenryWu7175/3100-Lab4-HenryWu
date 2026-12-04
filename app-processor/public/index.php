@@ -3,6 +3,7 @@ require dirname(__DIR__) . '/shared/Auth.php';
 $db = connect_database();
 start_auth_session($db);
 $userId = require_user();
+$tierQuery = $db->prepare('SELECT tier FROM users WHERE id = ?'); $tierQuery->execute([$userId]); $currentTier = $tierQuery->fetchColumn() ?: 'tier_1';
 $groupQuery = $db->prepare('SELECT id, name FROM collections WHERE user_id = ? ORDER BY name'); $groupQuery->execute([$userId]); $collections = $groupQuery->fetchAll();
 $groupQuery = $db->prepare('SELECT id, name FROM personal_tags WHERE user_id = ? ORDER BY name'); $groupQuery->execute([$userId]); $tags = $groupQuery->fetchAll();
 function library_escape(string $value): string { return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
@@ -10,7 +11,7 @@ require __DIR__ . '/layout.php';
 page_start('Dashboard', true, user_is_admin($db, $userId));
 ?>
 <script src="dashboard.js?v=<?= urlencode((string) filemtime(__DIR__ . '/dashboard.js')) ?>" defer></script>
-<section class="card border-0 shadow-sm workspace-card"><div class="card-body p-4 p-md-5">
+<section class="card border-0 shadow-sm workspace-card" data-tier="<?= htmlspecialchars($currentTier, ENT_QUOTES, 'UTF-8') ?>"><div class="card-body p-4 p-md-5">
     <h1>Smart Assets</h1>
     <div class="row g-3 my-3">
         <div class="col-md-6">
@@ -29,7 +30,7 @@ page_start('Dashboard', true, user_is_admin($db, $userId));
                 <span class="eyebrow mb-2">MORE ROOM TO CREATE</span>
                 <h2 class="h5 mb-2">Get more with a higher tier</h2>
                 <p class="mb-2">Tier 2 includes 5 GB of storage; Tier 3 includes 10 GB.</p>
-                <p class="small mb-0">Asset sharing and reports are planned for higher tiers. Contact an administrator to change your tier.</p>
+                <p class="small mb-0">Tier 2 and 3 include view-only sharing; Tier 3 adds CSV and JSON reports. Contact an administrator to change your tier.</p>
             </aside>
         </div>
     </div>
@@ -61,7 +62,9 @@ page_start('Dashboard', true, user_is_admin($db, $userId));
         <p id="usage-summary" role="status">Loading usage?</p><p id="usage-warning" class="text-warning-emphasis" role="status"></p>
         <div class="row"><div class="col-md-6"><h3 class="h6 mt-0">Processing status</h3><ul id="usage-status"></ul></div><div class="col-md-6"><h3 class="h6 mt-0">File types</h3><ul id="usage-types"></ul></div></div>
     </section>
-    <h2 class="h4">My library</h2>
+    <section class="card card-body mb-4" aria-labelledby="reports-title"><h2 class="h4 mb-2" id="reports-title">Export reports</h2><p class="text-secondary">Tier 3 reports include your assets and assets currently shared with you.</p><div class="d-flex gap-2"><a class="btn btn-outline-primary report-download" href="report.php?format=csv">Download CSV</a><a class="btn btn-outline-primary report-download" href="report.php?format=json">Download JSON</a></div></section>
+    <div class="d-flex gap-2 mb-3" role="group" aria-label="Library view"><button type="button" id="show-owned" class="btn btn-primary" aria-pressed="true">My library</button><button type="button" id="show-shared" class="btn btn-outline-primary" aria-pressed="false">Shared with me</button></div>
+    <section id="owned-library"><h2 class="h4">My library</h2>
     <form id="filters" class="card card-body bg-body-tertiary mb-3"><div class="row g-2">
         <div class="col-md-3"><label class="form-label" for="filter-type">File type</label><select class="form-select" id="filter-type" name="type"><option value="">All types</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="application/pdf">PDF</option><option value="audio/mpeg">MP3</option><option value="audio/wav">WAV</option></select></div>
         <div class="col-md-3"><label class="form-label" for="filter-status">Status</label><select class="form-select" id="filter-status" name="status"><option value="">All statuses</option><?php foreach (['PENDING', 'PROCESSING', 'COMPLETED', 'FAILED'] as $v): ?><option value="<?= $v ?>"><?= $v ?></option><?php endforeach; ?></select></div>
@@ -74,10 +77,13 @@ page_start('Dashboard', true, user_is_admin($db, $userId));
     <p id="status-message" role="status"></p>
     <div class="table-responsive">
         <table class="table table-striped">
-            <thead><tr><th scope="col">File</th><th scope="col">Status</th><th scope="col">Result</th><th scope="col">Edit</th></tr></thead>
+            <thead><tr><th scope="col">File</th><th scope="col">Status</th><th scope="col">Result</th><th scope="col">Edit</th><th scope="col">Share</th></tr></thead>
             <tbody id="assets"></tbody>
         </table>
     </div>
+    </section>
+    <section id="shared-library" hidden><h2 class="h4">Shared with me</h2><p class="text-secondary">View-only access to shared asset metadata.</p><p id="shared-message" role="status"></p><div class="table-responsive"><table class="table table-striped"><thead><tr><th scope="col">File</th><th scope="col">Owner</th><th scope="col">Status</th><th scope="col">Result</th></tr></thead><tbody id="shared-assets"></tbody></table></div></section>
+    <dialog id="share-dialog" class="border rounded shadow p-4" style="max-width: 600px; width: 90%"><h2 class="h5">Share asset</h2><p>Share view-only metadata with a verified user. Tier 2 or 3 is required.</p><form id="share-form"><input type="hidden" name="csrf" value="<?= library_escape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="create"><input type="hidden" name="asset_id"><label class="form-label" for="share-email">Recipient email</label><input class="form-control" id="share-email" name="email" type="email" required><button type="submit" class="btn btn-primary">Share</button> <button type="button" id="share-close" class="btn btn-secondary">Close</button></form><p id="share-message" role="status"></p><h3 class="h6">Currently shared with</h3><ul id="share-list" class="list-group list-group-flush"></ul></dialog>
     <dialog id="asset-editor" class="border rounded shadow p-4" style="max-width: 600px; width: 90%">
         <h2 class="h5">Edit asset</h2><form id="edit-asset"><input type="hidden" name="csrf" value="<?= library_escape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="save"><input type="hidden" name="id">
         <label class="form-label" for="edit-name">Display name</label><input class="form-control mb-2" id="edit-name" name="display_name" maxlength="255" placeholder="Original filename">

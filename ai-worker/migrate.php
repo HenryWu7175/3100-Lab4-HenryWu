@@ -54,6 +54,7 @@ try {
         $db->exec("GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.collections, public.personal_tags, public.asset_collections, public.asset_personal_tags TO \"$runtimeRole\"");
         $db->exec("GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.saved_searches TO \"$runtimeRole\"");
         $db->exec("GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.search_history TO \"$runtimeRole\"");
+        $db->exec("GRANT SELECT, INSERT, DELETE ON TABLE public.asset_shares TO \"$runtimeRole\"");
         $db->exec("GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.auth_sessions TO \"$runtimeRole\"");
     }
     $db->commit();

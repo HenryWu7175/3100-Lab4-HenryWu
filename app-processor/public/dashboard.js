@@ -7,6 +7,7 @@ const detail = document.querySelector('#asset-detail');
 const filters = document.querySelector('#filters');
 const editor = document.querySelector('#asset-editor');
 const editForm = document.querySelector('#edit-asset');
+const currentTier = document.querySelector('.workspace-card').dataset.tier;
 let timer;
 let requestVersion = 0;
 
@@ -40,6 +41,9 @@ function assetRow(asset, state, organize = false) {
             document.querySelector('#edit-message').textContent = ''; editor.showModal();
         });
         row.insertCell().append(action);
+        const share = document.createElement('button'); share.type = 'button'; share.className = 'btn btn-sm btn-outline-primary'; share.textContent = 'Share'; share.setAttribute('aria-label', 'Share ' + (asset.display_name || asset.filename));
+        share.addEventListener('click', () => { if (currentTier === 'tier_1') { window.alert('Sharing requires Tier 2 or Tier 3. Contact an administrator to upgrade.'); return; } shareForm.elements.asset_id.value = asset.id; shareForm.elements.email.value = ''; shareMessage.textContent = ''; shareDialog.showModal(); loadOutgoingShares(); });
+        row.insertCell().append(share);
     }
     return row;
 }
@@ -153,3 +157,51 @@ async function loadUsage() {
     } catch { summary.textContent = 'Usage is unavailable.'; }
 }
 loadSearchHistory(); loadUsage();
+
+const shareDialog = document.querySelector('#share-dialog');
+const shareForm = document.querySelector('#share-form');
+const shareMessage = document.querySelector('#share-message');
+const shareList = document.querySelector('#share-list');
+async function loadOutgoingShares() {
+    try {
+        const response = await fetch('shares.php?view=outgoing&asset_id=' + encodeURIComponent(shareForm.elements.asset_id.value));
+        if (!response.ok) throw new Error('Could not load shares.');
+        const shares = await response.json(); shareList.replaceChildren();
+        for (const item of shares) {
+            const li = document.createElement('li'); li.className = 'list-group-item d-flex align-items-center justify-content-between';
+            const email = document.createElement('span'); email.textContent = item.email;
+            const revoke = document.createElement('button'); revoke.type = 'button'; revoke.className = 'btn btn-sm btn-outline-danger'; revoke.textContent = 'Revoke'; revoke.setAttribute('aria-label', 'Revoke access for ' + item.email);
+            revoke.addEventListener('click', async () => {
+                const body = new FormData(); body.set('csrf', shareForm.elements.csrf.value); body.set('action', 'revoke'); body.set('id', item.id);
+                try { const response = await fetch('shares.php', {method: 'POST', body}); const result = await response.json(); if (!response.ok) throw new Error(result.error); shareMessage.textContent = 'Access revoked.'; await loadOutgoingShares(); }
+                catch (error) { shareMessage.textContent = error.message || 'Could not revoke access.'; }
+            });
+            li.append(email, revoke); shareList.append(li);
+        }
+        if (!shares.length) { const li = document.createElement('li'); li.className = 'list-group-item text-secondary'; li.textContent = 'Not shared yet.'; shareList.append(li); }
+    } catch (error) { shareMessage.textContent = error.message; }
+}
+shareForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    try { const response = await fetch('shares.php', {method: 'POST', body: new FormData(shareForm)}); const result = await response.json(); if (!response.ok) throw new Error(result.error); shareMessage.textContent = 'Asset shared.'; shareForm.elements.email.value = ''; await loadOutgoingShares(); }
+    catch (error) { shareMessage.textContent = error.message || 'Could not share asset.'; }
+});
+document.querySelector('#share-close').addEventListener('click', () => shareDialog.close());
+const showOwned = document.querySelector('#show-owned');
+const showShared = document.querySelector('#show-shared');
+showOwned.addEventListener('click', () => { document.querySelector('#owned-library').hidden = false; document.querySelector('#shared-library').hidden = true; showOwned.setAttribute('aria-pressed', 'true'); showShared.setAttribute('aria-pressed', 'false'); showOwned.className = 'btn btn-primary'; showShared.className = 'btn btn-outline-primary'; });
+showShared.addEventListener('click', async () => {
+    document.querySelector('#owned-library').hidden = true; document.querySelector('#shared-library').hidden = false; showOwned.setAttribute('aria-pressed', 'false'); showShared.setAttribute('aria-pressed', 'true'); showOwned.className = 'btn btn-outline-primary'; showShared.className = 'btn btn-primary';
+    const message = document.querySelector('#shared-message');
+    try {
+        const response = await fetch('shares.php?view=received'); if (!response.ok) throw new Error('Shared assets are unavailable.'); const items = await response.json();
+        const rows = items.map((item) => {
+            const row = document.createElement('tr'); row.insertCell().textContent = item.display_name || item.filename; row.insertCell().textContent = item.owner_email; row.insertCell().textContent = item.status; const cell = row.insertCell();
+            if (item.extracted_metadata) { const button = document.createElement('button'); button.type = 'button'; button.className = 'btn btn-sm btn-outline-secondary'; button.textContent = 'View metadata'; button.addEventListener('click', () => { detail.querySelector('#detail-title').textContent = item.display_name || item.filename; detail.querySelector('#detail-metadata').textContent = JSON.stringify(item.extracted_metadata, null, 2); detail.showModal(); }); cell.append(button); }
+            return row;
+        });
+        document.querySelector('#shared-assets').replaceChildren(...rows); message.textContent = items.length ? '' : 'No assets have been shared with you.';
+    } catch (error) { message.textContent = error.message || 'Shared assets are unavailable.'; }
+});
+
+document.querySelectorAll('.report-download').forEach((link) => link.addEventListener('click', (event) => { if (currentTier !== 'tier_3') { event.preventDefault(); window.alert('CSV and JSON reports require Tier 3. Contact an administrator to upgrade.'); } }));

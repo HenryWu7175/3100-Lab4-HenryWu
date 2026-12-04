@@ -156,3 +156,13 @@ The date filters use the database session timezone. The local and Cloud SQL depl
 Successful text searches appear in a private search-history dropdown when the search field is focused; suggestions narrow as the user types. Image searches are not saved. Previously saved text queries are carried into history by migration `008_search_history.sql`. Running a search requires Vertex AI mode.
 
 The usage panel shows stored bytes, reserved upload capacity, the tier allowance, upload records, and status and file-type breakdowns. Unknown asset sizes are called out as incomplete and prevent uploads until reconciliation. Byte limits use decimal units.
+
+## View-only sharing
+
+Migration `009_asset_shares.sql` lets Tier 2 and 3 owners share an asset with another verified registered user. Use **Share** beside an asset and enter the recipient's email; the owner can revoke each share in the same dialog. Recipients see metadata and processing status under **Shared with me**. Shared items do not appear in search, and recipients cannot edit, download, delete, or reshare the owner's asset. Personal notes, favorites, collections, and personal tags are not shared. Storage is charged only to the owner.
+
+Downgrading an owner to Tier 1 deletes outgoing shares in the same transaction as the tier change. An upgrade does not restore them.
+
+## Tier 3 reports
+
+Tier 3 users can download CSV or JSON from the dashboard. Each report contains assets owned by or currently shared with the requester, with an owned/shared indicator, file metadata and available AI summaries, transcripts and tags. Personal tags are included only for owned assets. Private notes and storage URIs are excluded. CSV fields that could be interpreted as spreadsheet formulas are prefixed with an apostrophe. Each export checks the requester's tier and current shares.
