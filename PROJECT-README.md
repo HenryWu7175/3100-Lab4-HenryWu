@@ -166,3 +166,11 @@ Downgrading an owner to Tier 1 deletes outgoing shares in the same transaction a
 ## Tier 3 reports
 
 Tier 3 users can download CSV or JSON from the dashboard. Each report contains assets owned by or currently shared with the requester, with an owned/shared indicator, file metadata and available AI summaries, transcripts and tags. Personal tags are included only for owned assets. Private notes and storage URIs are excluded. CSV fields that could be interpreted as spreadsheet formulas are prefixed with an apostrophe. Each export checks the requester's tier and current shares.
+
+## Administrator overview and deployment verification
+
+The Admin console shows total and verified accounts, accounts by tier, upload records, currently failed assets, stored and reserved bytes, and a 30-day upload trend. An unknown-size warning means storage totals are incomplete. The failure count reflects current status, not a historical error log. All figures and tier changes are restricted to verified administrators.
+
+Before deploying to Cloud Run, verify the migration history in the target database. Migration `003_asset_ownership.sql` intentionally deletes pre-ownership asset records if it has not already run; do not run an unreviewed first-time migration against a database with assets to preserve. Back up the database and verify object-storage access. The build pipeline applies pending migrations and then deploys the worker and app. Existing unknown-size assets require the reconciliation procedure above, with uploads and workers stopped.
+
+After deployment, use separate administrator, Tier 2 or Tier 3 owner, and verified recipient accounts to check upload processing, storage accounting, sharing and revocation, downgrade behavior, report access, and a live Vertex text search. Check that previously created cloud assets have reconciled sizes before accepting new uploads.

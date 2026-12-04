@@ -23,6 +23,13 @@ function request(string $path, string $sid, ?array $data = null): array {
     preg_match('/ (\d{3}) /', $http_response_header[0], $match); return [(int)$match[1], json_decode($body, true)];
 }
 $db->prepare("UPDATE users SET email_verified_at = now() WHERE id IN (?, ?)")->execute($users);
+$db->prepare("UPDATE users SET role = 'admin' WHERE id = ?")->execute([$users[0]]);
+$headers = ['http' => ['ignore_errors' => true, 'header' => 'Cookie: smart_assets_session=' . $sessions[1] . "\r\n"]];
+file_get_contents('http://127.0.0.1:18081/admin.php', false, stream_context_create($headers));
+if (!str_contains($http_response_header[0], '403')) throw new RuntimeException('Non-admin accessed reports');
+$headers['http']['header'] = 'Cookie: smart_assets_session=' . $sessions[0] . "\r\n";
+$html = file_get_contents('http://127.0.0.1:18081/admin.php', false, stream_context_create($headers));
+if (!str_contains($http_response_header[0], '200') || !str_contains($html, 'Platform overview') || !str_contains($html, 'need reconciliation')) throw new RuntimeException('Admin overview incomplete');
 $recipientEmail = $db->prepare('SELECT email FROM users WHERE id = ?'); $recipientEmail->execute([$users[1]]); $email = $recipientEmail->fetchColumn();
 $share = ['csrf' => $token, 'action' => 'create', 'asset_id' => $id, 'email' => $email];
 [$status] = request('shares.php', $sessions[0], $share); if ($status !== 403) throw new RuntimeException('Tier 1 sharing allowed');
@@ -44,4 +51,21 @@ $shareId = $outgoing[0]['id'];
 [$status, $items] = request('shares.php?view=received', $sessions[1]); if (count($items) !== 0) throw new RuntimeException('Downgrade did not revoke share');
 $db->prepare("UPDATE users SET tier = 'tier_2' WHERE id = ?")->execute([$users[0]]);
 [$status, $items] = request('shares.php?view=received', $sessions[1]); if (count($items) !== 0) throw new RuntimeException('Upgrade restored share');
-echo "Passed sharing tiers, ownership, recipient privacy, revoke and downgrade checks.\n";
+// Hold the same owner lock used by tier changes while another request tries to share.
+$db->beginTransaction();
+$db->prepare('SELECT id FROM users WHERE id = ? FOR UPDATE')->execute([$users[0]]);
+$child = <<<'PHP'
+$payload = http_build_query(['csrf' => $argv[1], 'action' => 'create', 'asset_id' => $argv[2], 'email' => $argv[3]]);
+$context = stream_context_create(['http' => ['method' => 'POST', 'ignore_errors' => true, 'header' => "Cookie: smart_assets_session=$argv[4]\r\nContent-Type: application/x-www-form-urlencoded\r\n", 'content' => $payload]]);
+file_get_contents('http://127.0.0.1:18081/shares.php', false, $context);
+preg_match('/ (\d{3}) /', $http_response_header[0], $match); echo $match[1] ?? 'missing';
+PHP;
+$childProcess = proc_open(['php', '-r', $child, $token, $id, $email, $sessions[0]], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+if (!is_resource($childProcess)) throw new RuntimeException('Could not start concurrent share');
+fclose($pipes[0]); usleep(500000);
+$db->prepare('DELETE FROM asset_shares WHERE owner_id = ?')->execute([$users[0]]);
+$db->prepare("UPDATE users SET tier = 'tier_1' WHERE id = ?")->execute([$users[0]]);
+$db->commit();
+$childStatus = stream_get_contents($pipes[1]); $childError = stream_get_contents($pipes[2]); fclose($pipes[1]); fclose($pipes[2]);
+if (proc_close($childProcess) !== 0 || $childStatus !== '403') throw new RuntimeException('Concurrent share bypassed downgrade: ' . $childStatus . ' ' . $childError);
+echo "Passed sharing tiers, ownership, recipient privacy, revoke, downgrade, and concurrent downgrade checks.\n";
