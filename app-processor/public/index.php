@@ -12,7 +12,7 @@ page_start('Dashboard', true, user_is_admin($db, $userId));
 ?>
 <script src="dashboard.js?v=<?= urlencode((string) filemtime(__DIR__ . '/dashboard.js')) ?>" defer></script>
 <section class="card border-0 shadow-sm workspace-card" data-tier="<?= htmlspecialchars($currentTier, ENT_QUOTES, 'UTF-8') ?>"><div class="card-body p-4 p-md-5">
-    <h1>Smart Assets</h1>
+    <h1>Smart Storeage</h1>
     <div class="row g-3 my-3">
         <div class="col-md-6">
             <form id="upload" action="upload.php" method="post" enctype="multipart/form-data" class="card card-body bg-body-tertiary h-100">
@@ -29,7 +29,7 @@ page_start('Dashboard', true, user_is_admin($db, $userId));
             <aside class="card card-body h-100 border-primary-subtle bg-primary-subtle">
                 <?php if ($currentTier === 'tier_3'): ?>
                     <span class="eyebrow mb-2">THANK YOU FOR BEING HERE</span>
-                    <h2 class="h5 mb-2">Enjoying Smart Assets?</h2>
+                    <h2 class="h5 mb-2">Enjoying Smart Storeage?</h2>
                     <p class="mb-2">Explore more projects from the creator.</p>
                     <div class="d-flex flex-wrap gap-2 mt-auto"><a class="btn btn-outline-primary" href="https://henrywu.carrd.co/" target="_blank" rel="noopener noreferrer">My other websites</a><a class="btn btn-outline-primary" href="https://www.linkedin.com/in/henry-wu-1227n717/" target="_blank" rel="noopener noreferrer">Meet the creator</a></div>
                 <?php else: ?>
