@@ -90,6 +90,13 @@ page_start('Dashboard', true, user_is_admin($db, $userId));
     </div>
     </section>
     <section id="shared-library" hidden><h2 class="h4">Shared with me</h2><p class="text-secondary">View-only access to shared asset metadata.</p><p id="shared-message" role="status"></p><div class="table-responsive"><table class="table table-striped"><thead><tr><th scope="col">File</th><th scope="col">Owner</th><th scope="col">Status</th><th scope="col">Result</th></tr></thead><tbody id="shared-assets"></tbody></table></div></section>
+    <dialog id="upgrade-dialog" class="upgrade-dialog border-0 shadow p-4" aria-labelledby="upgrade-title" aria-describedby="upgrade-message">
+        <p class="eyebrow mb-2">GET MORE WITH A HIGHER TIER</p>
+        <h2 class="h4 mb-3" id="upgrade-title">Unlock more features</h2>
+        <p id="upgrade-message"></p>
+        <p class="text-secondary">Explore plans for more storage, sharing, exports, and more.</p>
+        <div class="d-flex flex-wrap gap-2"><a class="btn btn-primary" href="plans.php">View plans</a><form method="dialog"><button class="btn btn-outline-secondary mt-0">Close</button></form></div>
+    </dialog>
     <dialog id="share-dialog" class="border rounded shadow p-4" style="max-width: 600px; width: 90%"><h2 class="h5">Share asset</h2><p>Share view-only metadata with a verified user. Tier 2 or 3 is required.</p><form id="share-form"><input type="hidden" name="csrf" value="<?= library_escape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="create"><input type="hidden" name="asset_id"><label class="form-label" for="share-email">Recipient email</label><input class="form-control" id="share-email" name="email" type="email" required><button type="submit" class="btn btn-primary">Share</button> <button type="button" id="share-close" class="btn btn-secondary">Close</button></form><p id="share-message" role="status"></p><h3 class="h6">Currently shared with</h3><ul id="share-list" class="list-group list-group-flush"></ul></dialog>
     <dialog id="asset-editor" class="border rounded shadow p-4" style="max-width: 600px; width: 90%">
         <h2 class="h5">Edit asset</h2><form id="edit-asset"><input type="hidden" name="csrf" value="<?= library_escape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="save"><input type="hidden" name="id">

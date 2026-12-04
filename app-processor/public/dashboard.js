@@ -8,6 +8,11 @@ const filters = document.querySelector('#filters');
 const editor = document.querySelector('#asset-editor');
 const editForm = document.querySelector('#edit-asset');
 const currentTier = document.querySelector('.workspace-card').dataset.tier;
+const upgradeDialog = document.querySelector('#upgrade-dialog');
+function showUpgrade(message) {
+    upgradeDialog.querySelector('#upgrade-message').textContent = message;
+    upgradeDialog.showModal();
+}
 let timer;
 let requestVersion = 0;
 const previews = new Map();
@@ -58,7 +63,7 @@ function assetRow(asset, state, organize = false) {
         });
         row.insertCell().append(action);
         const share = document.createElement('button'); share.type = 'button'; share.className = 'btn btn-sm btn-outline-primary'; share.textContent = 'Share'; share.setAttribute('aria-label', 'Share ' + (asset.display_name || asset.filename));
-        share.addEventListener('click', () => { if (currentTier === 'tier_1') { window.alert('Sharing requires Tier 2 or Tier 3. Contact an administrator to upgrade.'); return; } shareForm.elements.asset_id.value = asset.id; shareForm.elements.email.value = ''; shareMessage.textContent = ''; shareDialog.showModal(); loadOutgoingShares(); });
+        share.addEventListener('click', () => { if (currentTier === 'tier_1') { showUpgrade('Sharing is available with Tier 2 and Tier 3.'); return; } shareForm.elements.asset_id.value = asset.id; shareForm.elements.email.value = ''; shareMessage.textContent = ''; shareDialog.showModal(); loadOutgoingShares(); });
         row.insertCell().append(share);
     }
     return row;
@@ -220,4 +225,4 @@ showShared.addEventListener('click', async () => {
     } catch (error) { message.textContent = error.message || 'Shared assets are unavailable.'; }
 });
 
-document.querySelectorAll('.report-download').forEach((link) => link.addEventListener('click', (event) => { if (currentTier !== 'tier_3') { event.preventDefault(); window.alert('CSV and JSON reports require Tier 3. Contact an administrator to upgrade.'); } }));
+document.querySelectorAll('.report-download').forEach((link) => link.addEventListener('click', (event) => { if (currentTier !== 'tier_3') { event.preventDefault(); showUpgrade('CSV and JSON exports are available with Tier 3.'); } }));

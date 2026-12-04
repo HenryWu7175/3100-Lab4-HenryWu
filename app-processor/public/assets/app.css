@@ -34,3 +34,5 @@ form .btn { margin-top: .75rem; }
 .asset-preview { display: inline-grid; width: 72px; height: 72px; flex: 0 0 72px; object-fit: contain; border: 1px solid #dce3f0; border-radius: 9px; background: #f7f9fc; }
 .asset-preview[hidden] { display: none; }
 .asset-audio-icon { place-items: center; color: #3159cc; font-size: 2rem; }
+.upgrade-dialog { width: min(90%, 480px); border-radius: 18px; color: #243047; }
+.upgrade-dialog::backdrop { background: rgba(20, 30, 50, .55); }
