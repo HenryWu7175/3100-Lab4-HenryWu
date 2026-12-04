@@ -30,3 +30,7 @@ form .btn { margin-top: .75rem; }
 .qr-container img, .qr-container canvas { max-width: 100%; height: auto; }
 .skip-link { position: absolute; background: white; z-index: 1100; padding: 1rem; }
 @media (max-width: 575px) { .card-body { padding: 1.25rem !important; } .workspace-card .table-responsive { margin-right: -1.25rem; } }
+
+.asset-preview { display: inline-grid; width: 72px; height: 72px; flex: 0 0 72px; object-fit: contain; border: 1px solid #dce3f0; border-radius: 9px; background: #f7f9fc; }
+.asset-preview[hidden] { display: none; }
+.asset-audio-icon { place-items: center; color: #3159cc; font-size: 2rem; }

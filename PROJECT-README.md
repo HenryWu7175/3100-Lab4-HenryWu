@@ -174,3 +174,9 @@ The Admin console shows total and verified accounts, accounts by tier, upload re
 Before deploying to Cloud Run, verify the migration history in the target database. Migration `003_asset_ownership.sql` intentionally deletes pre-ownership asset records if it has not already run; do not run an unreviewed first-time migration against a database with assets to preserve. Back up the database and verify object-storage access. The build pipeline applies pending migrations and then deploys the worker and app. Existing unknown-size assets require the reconciliation procedure above, with uploads and workers stopped.
 
 After deployment, use separate administrator, Tier 2 or Tier 3 owner, and verified recipient accounts to check upload processing, storage accounting, sharing and revocation, downgrade behavior, report access, and a live Vertex text search. Check that previously created cloud assets have reconciled sizes before accepting new uploads.
+
+## Asset previews
+
+The owner library shows small previews of JPEG, PNG, and the first page of PDFs; audio files show an icon. Preview generation is on demand, does not use Vertex AI, and is limited to the asset owner. A preview can be unavailable for files that exceed the image-size limits or cannot be rendered. Shared recipients still have metadata-only access.
+
+Cloud Run's app service account needs `roles/storage.objectViewer` on the asset bucket in addition to its existing object-creation permission for cloud previews. Apply this grant during a future authorized deployment; no bucket permission is changed by the code itself. PDF previews require Poppler, and image previews require the PHP GD extension, both included in the app image.

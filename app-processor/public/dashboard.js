@@ -10,10 +10,26 @@ const editForm = document.querySelector('#edit-asset');
 const currentTier = document.querySelector('.workspace-card').dataset.tier;
 let timer;
 let requestVersion = 0;
+const previews = new Map();
 
 function assetRow(asset, state, organize = false) {
     const row = document.createElement('tr');
-    row.insertCell().textContent = (asset.favorite ? '\u2605 ' : '') + (asset.display_name || asset.filename);
+    const fileCell = row.insertCell();
+    if (organize) {
+        const file = document.createElement('div'); file.className = 'd-flex align-items-center gap-3';
+        if (asset.mime_type === 'audio/mpeg' || asset.mime_type === 'audio/wav') {
+            const icon = document.createElement('span'); icon.className = 'asset-preview asset-audio-icon'; icon.setAttribute('role', 'img'); icon.setAttribute('aria-label', 'Audio file'); icon.textContent = '\u266b'; file.append(icon);
+        } else if (['image/jpeg', 'image/png', 'application/pdf'].includes(asset.mime_type)) {
+            let preview = previews.get(asset.id);
+            if (!preview) {
+                preview = document.createElement('img'); preview.className = 'asset-preview'; preview.alt = ''; preview.loading = 'lazy';
+                preview.addEventListener('error', () => { preview.hidden = true; });
+                preview.src = 'preview.php?id=' + encodeURIComponent(asset.id); previews.set(asset.id, preview);
+            }
+            file.append(preview);
+        }
+        const name = document.createElement('span'); name.textContent = (asset.favorite ? '\u2605 ' : '') + (asset.display_name || asset.filename); file.append(name); fileCell.append(file);
+    } else { fileCell.textContent = (asset.favorite ? '\u2605 ' : '') + (asset.display_name || asset.filename); }
     row.insertCell().textContent = state;
     const result = row.insertCell();
     if (asset.extracted_metadata) {

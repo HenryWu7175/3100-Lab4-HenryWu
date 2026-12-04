@@ -43,3 +43,4 @@ run_with_db assets_runtime "$APP_IMAGE" php < tests/smart-assets-phase3-features
 run_with_db assets_runtime "$APP_IMAGE" php < tests/smart-assets-sharing.php
 run_with_db assets_runtime "$APP_IMAGE" php < tests/smart-assets-reports.php
 run_with_db assets_runtime "$APP_IMAGE" php < tests/smart-assets-plans.php
+run_with_db assets_runtime "$APP_IMAGE" php < tests/smart-assets-preview.php

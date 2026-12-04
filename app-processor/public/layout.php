@@ -11,7 +11,7 @@ function page_start(string $title, bool $signedIn = false, bool $admin = false):
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title><?= $title ?> · Smart Assets</title>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-        <link href="assets/app.css" rel="stylesheet">
+        <link href="assets/app.css?v=<?= urlencode((string) filemtime(__DIR__ . '/assets/app.css')) ?>" rel="stylesheet">
     </head><body>
     <a class="visually-hidden-focusable skip-link" href="#main-content">Skip to content</a>
     <nav class="navbar bg-white border-bottom" aria-label="Main navigation"><div class="container">
