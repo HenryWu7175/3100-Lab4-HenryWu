@@ -13,7 +13,7 @@ let requestVersion = 0;
 
 function assetRow(asset, state, organize = false) {
     const row = document.createElement('tr');
-    row.insertCell().textContent = (asset.favorite ? '? ' : '') + (asset.display_name || asset.filename);
+    row.insertCell().textContent = (asset.favorite ? '\u2605 ' : '') + (asset.display_name || asset.filename);
     row.insertCell().textContent = state;
     const result = row.insertCell();
     if (asset.extracted_metadata) {
@@ -147,7 +147,7 @@ async function loadUsage() {
     try {
         const response = await fetch('usage.php'); if (!response.ok) throw new Error(); const data = await response.json();
         const format = (bytes) => { const n = Number(bytes); if (n < 1000000) return n.toLocaleString() + ' bytes'; if (n < 1000000000) return (n / 1000000).toLocaleString(undefined, {maximumFractionDigits: 2}) + ' MB'; return (n / 1000000000).toLocaleString(undefined, {maximumFractionDigits: 3}) + ' GB'; };
-        const reserved = Number(data.reserved_bytes); summary.textContent = format(data.stored_bytes) + ' stored of ' + format(data.allowance_bytes) + ' ? ' + data.upload_count + ' uploads' + (reserved ? ' ? ' + format(reserved) + ' reserved' : '');
+        const reserved = Number(data.reserved_bytes); summary.textContent = format(data.stored_bytes) + ' stored of ' + format(data.allowance_bytes) + ' \u00b7 ' + data.upload_count + ' uploads' + (reserved ? ' \u00b7 ' + format(reserved) + ' reserved' : '');
         document.querySelector('#usage-warning').textContent = Number(data.unknown_count) ? 'Storage usage is incomplete: ' + data.unknown_count + ' asset(s) need reconciliation. Uploads are blocked until then.' : '';
         for (const [selector, values, field] of [['#usage-status', data.statuses, 'status'], ['#usage-types', data.types, 'mime_type']]) {
             const list = document.querySelector(selector); list.replaceChildren();

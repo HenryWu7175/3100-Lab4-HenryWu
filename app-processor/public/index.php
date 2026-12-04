@@ -59,7 +59,7 @@ page_start('Dashboard', true, user_is_admin($db, $userId));
             </div>
         </section>
     <section class="card card-body mb-4" aria-labelledby="usage-title"><h2 class="h4 mb-3" id="usage-title">Your usage</h2>
-        <p id="usage-summary" role="status">Loading usage?</p><p id="usage-warning" class="text-warning-emphasis" role="status"></p>
+        <p id="usage-summary" role="status">Loading usage...</p><p id="usage-warning" class="text-warning-emphasis" role="status"></p>
         <div class="row"><div class="col-md-6"><h3 class="h6 mt-0">Processing status</h3><ul id="usage-status"></ul></div><div class="col-md-6"><h3 class="h6 mt-0">File types</h3><ul id="usage-types"></ul></div></div>
     </section>
     <section class="card card-body mb-4" aria-labelledby="reports-title"><h2 class="h4 mb-2" id="reports-title">Export reports</h2><p class="text-secondary">Tier 3 reports include your assets and assets currently shared with you.</p><div class="d-flex gap-2"><a class="btn btn-outline-primary report-download" href="report.php?format=csv">Download CSV</a><a class="btn btn-outline-primary report-download" href="report.php?format=json">Download JSON</a></div></section>
