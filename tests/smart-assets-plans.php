@@ -33,13 +33,13 @@ $headers = ['http' => ['ignore_errors' => true, 'header' => 'Cookie: smart_asset
 $html = file_get_contents('http://127.0.0.1:18081/plans.php', false, stream_context_create($headers));
 if (!str_contains($html, '$5 / month') || !str_contains($html, '$10 / month') || !str_contains($html, 'Current plan')) throw new RuntimeException('Plan prices or current tier missing');
 $dashboard = file_get_contents('http://127.0.0.1:18081/index.php', false, stream_context_create($headers));
-if (!str_contains($dashboard, 'View plans') || str_contains($dashboard, 'Enjoying Smart Assets?')) throw new RuntimeException('Tier 1 promotion incorrect');
+if (!preg_match('~<aside\b[^>]*>(.*?)</aside>~s', $dashboard, $promotion) || !str_contains($promotion[1], 'View plans') || str_contains($promotion[1], 'henrywu.carrd.co')) throw new RuntimeException('Tier 1 promotion incorrect');
 [$status] = request('checkout.php', $sessions[0], ['csrf' => 'bad', 'plan' => 'tier_3']); if ($status !== 403) throw new RuntimeException('Invalid CSRF accepted');
 [$status] = request('checkout.php', $sessions[0], ['csrf' => $token, 'plan' => 'tier_3']); if ($status !== 200) throw new RuntimeException('Upgrade failed');
 $q = $db->prepare('SELECT tier FROM users WHERE id = ?'); $q->execute([$users[0]]); if ($q->fetchColumn() !== 'tier_3') throw new RuntimeException('Tier not updated');
 $q = $db->prepare("SELECT count(*) FROM tier_change_history WHERE user_id = ? AND old_tier = 'tier_1' AND new_tier = 'tier_3'"); $q->execute([$users[0]]); if ((int)$q->fetchColumn() !== 1) throw new RuntimeException('Tier history missing');
 $dashboard = file_get_contents('http://127.0.0.1:18081/index.php', false, stream_context_create($headers));
-if (!str_contains($dashboard, 'henrywu.carrd.co') || !str_contains($dashboard, 'linkedin.com/in/henry-wu-1227n717/') || str_contains($dashboard, 'View plans')) throw new RuntimeException('Tier 3 promotion incorrect');
+if (!preg_match('~<aside\b[^>]*>(.*?)</aside>~s', $dashboard, $promotion) || !str_contains($promotion[1], 'henrywu.carrd.co') || !str_contains($promotion[1], 'linkedin.com/in/henry-wu-1227n717/') || str_contains($promotion[1], 'View plans')) throw new RuntimeException('Tier 3 promotion incorrect');
 $db->prepare('INSERT INTO asset_shares (asset_id, owner_id, recipient_id) VALUES (?, ?, ?)')->execute([$id, $users[0], $users[1]]);
 $plansHtml = file_get_contents('http://127.0.0.1:18081/plans.php', false, stream_context_create($headers));
 if (!str_contains($plansHtml, 'checkout.php?plan=tier_1') || !str_contains($plansHtml, 'checkout.php?plan=tier_2')) throw new RuntimeException('Lower tier options missing');
