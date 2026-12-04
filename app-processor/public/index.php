@@ -27,10 +27,17 @@ page_start('Dashboard', true, user_is_admin($db, $userId));
         </div>
         <div class="col-md-6">
             <aside class="card card-body h-100 border-primary-subtle bg-primary-subtle">
-                <span class="eyebrow mb-2">MORE ROOM TO CREATE</span>
-                <h2 class="h5 mb-2">Get more with a higher tier</h2>
-                <p class="mb-2">Tier 2 includes 5 GB of storage; Tier 3 includes 10 GB.</p>
-                <p class="small mb-0">Tier 2 and 3 include view-only sharing; Tier 3 adds CSV and JSON reports. Contact an administrator to change your tier.</p>
+                <?php if ($currentTier === 'tier_3'): ?>
+                    <span class="eyebrow mb-2">THANK YOU FOR BEING HERE</span>
+                    <h2 class="h5 mb-2">Enjoying Smart Assets?</h2>
+                    <p class="mb-2">Explore more projects from the creator.</p>
+                    <div class="d-flex flex-wrap gap-2 mt-auto"><a class="btn btn-outline-primary" href="https://henrywu.carrd.co/" target="_blank" rel="noopener noreferrer">My other websites</a><a class="btn btn-outline-primary" href="https://www.linkedin.com/in/henry-wu-1227n717/" target="_blank" rel="noopener noreferrer">Meet the creator</a></div>
+                <?php else: ?>
+                    <span class="eyebrow mb-2">MORE ROOM TO CREATE</span>
+                    <h2 class="h5 mb-2">Get more with a higher tier</h2>
+                    <p class="mb-3">Unlock features such as sharing, exports, and much more.</p>
+                    <div class="mt-auto"><a class="btn btn-primary" href="plans.php">View plans</a></div>
+                <?php endif; ?>
             </aside>
         </div>
     </div>
