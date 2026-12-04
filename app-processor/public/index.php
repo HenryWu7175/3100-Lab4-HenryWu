@@ -9,18 +9,30 @@ function library_escape(string $value): string { return htmlspecialchars($value,
 require __DIR__ . '/layout.php';
 page_start('Dashboard', true, user_is_admin($db, $userId));
 ?>
-<script src="dashboard.js" defer></script>
+<script src="dashboard.js?v=<?= urlencode((string) filemtime(__DIR__ . '/dashboard.js')) ?>" defer></script>
 <section class="card border-0 shadow-sm workspace-card"><div class="card-body p-4 p-md-5">
     <h1>Smart Assets</h1>
-    <form id="upload" action="upload.php" method="post" enctype="multipart/form-data" class="card card-body bg-body-tertiary my-4">
-        <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf'], ENT_QUOTES, 'UTF-8') ?>">
-        <label for="asset" class="form-label">Choose a file</label>
-        <input id="asset" name="asset" type="file" required class="form-control"
-               accept=".jpg,.jpeg,.png,.pdf,.mp3,.wav" aria-describedby="file-help">
-        <div id="file-help" class="form-text">JPEG, PNG, PDF, MP3, or WAV. Up to 10 MiB.</div>
-        <div><button class="btn btn-primary mt-3">Upload</button></div>
-        <p id="upload-message" class="mb-0" role="status"></p>
-    </form>
+    <div class="row g-3 my-3">
+        <div class="col-md-6">
+            <form id="upload" action="upload.php" method="post" enctype="multipart/form-data" class="card card-body bg-body-tertiary h-100">
+                <h2 class="h5 mb-3">Upload an asset</h2>
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf'], ENT_QUOTES, 'UTF-8') ?>">
+                <label for="asset" class="form-label">Choose a file</label>
+                <input id="asset" name="asset" type="file" required class="form-control" accept=".jpg,.jpeg,.png,.pdf,.mp3,.wav" aria-describedby="file-help">
+                <div id="file-help" class="form-text">JPEG, PNG, PDF, MP3, or WAV. Up to 10 MiB.</div>
+                <div><button class="btn btn-primary mt-3">Upload</button></div>
+                <p id="upload-message" class="mb-0" role="status"></p>
+            </form>
+        </div>
+        <div class="col-md-6">
+            <aside class="card card-body h-100 border-primary-subtle bg-primary-subtle">
+                <span class="eyebrow mb-2">MORE ROOM TO CREATE</span>
+                <h2 class="h5 mb-2">Get more with a higher tier</h2>
+                <p class="mb-2">Tier 2 includes 5 GB of storage; Tier 3 includes 10 GB.</p>
+                <p class="small mb-0">Asset sharing and reports are planned for higher tiers. Contact an administrator to change your tier.</p>
+            </aside>
+        </div>
+    </div>
     <?php if (getenv('AI_MODE') === 'VERTEX'): ?>
         <section class="card card-body mb-4">
             <h2 class="h4">Search assets</h2>
@@ -59,12 +71,12 @@ page_start('Dashboard', true, user_is_admin($db, $userId));
     <p id="status-message" role="status"></p>
     <div class="table-responsive">
         <table class="table table-striped">
-            <thead><tr><th scope="col">File</th><th scope="col">Status</th><th scope="col">Result</th><th scope="col">Organize</th></tr></thead>
+            <thead><tr><th scope="col">File</th><th scope="col">Status</th><th scope="col">Result</th><th scope="col">Edit</th></tr></thead>
             <tbody id="assets"></tbody>
         </table>
     </div>
     <dialog id="asset-editor" class="border rounded shadow p-4" style="max-width: 600px; width: 90%">
-        <h2 class="h5">Organize asset</h2><form id="edit-asset"><input type="hidden" name="csrf" value="<?= library_escape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="save"><input type="hidden" name="id">
+        <h2 class="h5">Edit asset</h2><form id="edit-asset"><input type="hidden" name="csrf" value="<?= library_escape($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="save"><input type="hidden" name="id">
         <label class="form-label" for="edit-name">Display name</label><input class="form-control mb-2" id="edit-name" name="display_name" maxlength="255" placeholder="Original filename">
         <label class="form-label" for="edit-notes">Private notes</label><textarea class="form-control mb-2" id="edit-notes" name="notes" maxlength="10000"></textarea>
         <label class="form-label" for="edit-collections">Collections (comma-separated)</label><input class="form-control mb-2" id="edit-collections" name="collections">

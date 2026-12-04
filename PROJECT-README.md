@@ -147,6 +147,6 @@ After applying migrations, stop the app and all workers so no upload or object c
 
 ## Personal library
 
-After migration `006_personal_library.sql`, each owner can choose **Organize** on an asset to set a display name, private notes, favorite, collections, and personal tags. The original filename and storage object remain unchanged. Separate collection and tag names with commas; entering a new name creates it. Use the library filters to narrow assets, and **Manage collections and personal tags** to remove a group from all of your assets. These personal tags are separate from AI-generated metadata.
+After migration `006_personal_library.sql`, each owner can choose the **Edit** icon on an asset to set a display name, private notes, favorite, collections, and personal tags. The original filename and storage object remain unchanged. Separate collection and tag names with commas; entering a new name creates it. Use the library filters to narrow assets, and **Manage collections and personal tags** to remove a group from all of your assets. These personal tags are separate from AI-generated metadata.
 
 The date filters use the database session timezone. The local and Cloud SQL deployment defaults are UTC.
