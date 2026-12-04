@@ -25,7 +25,7 @@ function request(string $path, string $sid, ?array $data = null): array {
 $ownerEmail = $db->prepare('SELECT email FROM users WHERE id = ?'); $ownerEmail->execute([$users[0]]); $firstEmail = $ownerEmail->fetchColumn(); $ownerEmail->execute([$users[1]]); $secondEmail = $ownerEmail->fetchColumn();
 $headers = ['http' => ['ignore_errors' => true, 'header' => 'Cookie: smart_assets_session=' . $sessions[0] . "\r\n"]];
 $accountHtml = file_get_contents('http://127.0.0.1:18081/account.php?id=' . $users[1], false, stream_context_create($headers));
-if (!str_contains($http_response_header[0], '200') || !str_contains($accountHtml, $firstEmail) || str_contains($accountHtml, $secondEmail) || !str_contains($accountHtml, 'Tier 1') || !str_contains($accountHtml, 'login.php?page=forgot')) throw new RuntimeException('Account page or isolation failed');
+if (!str_contains($http_response_header[0], '200') || !str_contains($accountHtml, $firstEmail) || str_contains($accountHtml, $secondEmail) || !str_contains($accountHtml, 'Tier 1') || !str_contains($accountHtml, 'current_password')) throw new RuntimeException('Account page or isolation failed');
 $ctx = stream_context_create(['http' => ['ignore_errors' => true, 'follow_location' => 0]]);
 file_get_contents('http://127.0.0.1:18081/account.php', false, $ctx);
 if (!str_contains($http_response_header[0], '302')) throw new RuntimeException('Unauthenticated account access allowed');
@@ -40,5 +40,23 @@ $q = $db->prepare('SELECT tier FROM users WHERE id = ?'); $q->execute([$users[0]
 $q = $db->prepare("SELECT count(*) FROM tier_change_history WHERE user_id = ? AND old_tier = 'tier_1' AND new_tier = 'tier_3'"); $q->execute([$users[0]]); if ((int)$q->fetchColumn() !== 1) throw new RuntimeException('Tier history missing');
 $dashboard = file_get_contents('http://127.0.0.1:18081/index.php', false, stream_context_create($headers));
 if (!str_contains($dashboard, 'henrywu.carrd.co') || !str_contains($dashboard, 'linkedin.com/in/henry-wu-1227n717/') || str_contains($dashboard, 'View plans')) throw new RuntimeException('Tier 3 promotion incorrect');
-[$status] = request('checkout.php', $sessions[0], ['csrf' => $token, 'plan' => 'tier_2']); $q = $db->prepare('SELECT tier FROM users WHERE id = ?'); $q->execute([$users[0]]); if ($status !== 200 || $q->fetchColumn() !== 'tier_3') throw new RuntimeException('Simulated checkout downgraded account');
-echo "Passed simulated upgrade, CSRF, tier history, prices and tier-specific dashboard checks.\n";
+$db->prepare('INSERT INTO asset_shares (asset_id, owner_id, recipient_id) VALUES (?, ?, ?)')->execute([$id, $users[0], $users[1]]);
+$plansHtml = file_get_contents('http://127.0.0.1:18081/plans.php', false, stream_context_create($headers));
+if (!str_contains($plansHtml, 'checkout.php?plan=tier_1') || !str_contains($plansHtml, 'checkout.php?plan=tier_2')) throw new RuntimeException('Lower tier options missing');
+[$status] = request('checkout.php', $sessions[0], ['csrf' => $token, 'plan' => 'tier_2']); $q = $db->prepare('SELECT tier FROM users WHERE id = ?'); $q->execute([$users[0]]); if ($status !== 200 || $q->fetchColumn() !== 'tier_2') throw new RuntimeException('Tier 2 downgrade failed');
+if ((int)$db->query('SELECT count(*) FROM asset_shares')->fetchColumn() !== 1) throw new RuntimeException('Tier 2 downgrade removed share');
+[$status] = request('checkout.php', $sessions[0], ['csrf' => $token, 'plan' => 'tier_1']); $q->execute([$users[0]]); if ($status !== 200 || $q->fetchColumn() !== 'tier_1') throw new RuntimeException('Tier 1 downgrade failed');
+if ((int)$db->query('SELECT count(*) FROM asset_shares')->fetchColumn() !== 0) throw new RuntimeException('Tier 1 downgrade retained shares');
+$db->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([password_hash('old-password-123', PASSWORD_DEFAULT), $users[0]]);
+[$status] = request('account.php', $sessions[0], ['csrf' => 'bad', 'current_password' => 'old-password-123', 'new_password' => 'new-password-123', 'confirm_password' => 'new-password-123']); if ($status !== 403) throw new RuntimeException('Password CSRF accepted');
+[$status] = request('account.php', $sessions[0], ['csrf' => $token, 'current_password' => 'wrong', 'new_password' => 'new-password-123', 'confirm_password' => 'new-password-123']);
+$pw = $db->prepare('SELECT password_hash FROM users WHERE id = ?'); $pw->execute([$users[0]]); if ($status !== 200 || !password_verify('old-password-123', $pw->fetchColumn())) throw new RuntimeException('Wrong password changed credentials');
+$body = http_build_query(['csrf' => $token, 'current_password' => 'old-password-123', 'new_password' => 'new-password-123', 'confirm_password' => 'new-password-123']);
+$context = stream_context_create(['http' => ['method' => 'POST', 'ignore_errors' => true, 'header' => 'Cookie: smart_assets_session=' . $sessions[0] . "\r\nContent-Type: application/x-www-form-urlencoded\r\n", 'content' => $body]]);
+$result = file_get_contents('http://127.0.0.1:18081/account.php', false, $context);
+$newSession = ''; foreach ($http_response_header as $header) { if (preg_match('/^Set-Cookie: smart_assets_session=([^;]+)/i', $header, $match)) $newSession = $match[1]; }
+$pw->execute([$users[0]]); if (!str_contains($result, 'Your password has been changed.') || !password_verify('new-password-123', $pw->fetchColumn()) || $newSession === '') throw new RuntimeException('Password change failed');
+$context = stream_context_create(['http' => ['ignore_errors' => true, 'follow_location' => 0, 'header' => 'Cookie: smart_assets_session=' . $newSession . "\r\n"]]);
+file_get_contents('http://127.0.0.1:18081/account.php', false, $context);
+if (!str_contains($http_response_header[0], '200')) throw new RuntimeException('Password change did not preserve sign-in');
+echo "Passed plan upgrades, downgrades, share revocation and password security checks.\n";

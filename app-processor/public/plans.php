@@ -18,7 +18,7 @@ $plans = [
     <div class="row g-3 mt-2"><?php foreach ($plans as $key => $plan): ?><div class="col-md-4"><section class="card h-100 <?= $key === $tier ? 'border-primary' : '' ?>"><div class="card-body d-flex flex-column p-4">
         <div class="d-flex justify-content-between align-items-start gap-2"><h2 class="h4 mb-2"><?= htmlspecialchars($plan['name'], ENT_QUOTES, 'UTF-8') ?></h2><?php if ($key === $tier): ?><span class="badge text-bg-primary">Current plan</span><?php endif; ?></div>
         <p class="fs-5 fw-bold mb-1"><?= htmlspecialchars($plan['price'], ENT_QUOTES, 'UTF-8') ?></p><p class="fw-semibold"><?= htmlspecialchars($plan['storage'], ENT_QUOTES, 'UTF-8') ?> storage</p><ul class="ps-3 flex-grow-1"><?php foreach ($plan['features'] as $feature): ?><li class="mb-2"><?= htmlspecialchars($feature, ENT_QUOTES, 'UTF-8') ?></li><?php endforeach; ?></ul>
-        <?php if ($key === $tier): ?><span class="text-secondary small">Your current plan</span><?php elseif ($rank[$key] > $rank[$tier]): ?><a class="btn btn-primary" href="checkout.php?plan=<?= urlencode($key) ?>">Choose <?= htmlspecialchars($plan['name'], ENT_QUOTES, 'UTF-8') ?></a><?php else: ?><span class="text-secondary small">Included in your current plan</span><?php endif; ?>
+        <?php if ($key === $tier): ?><span class="text-secondary small">Your current plan</span><?php else: ?><a class="btn btn-primary" href="checkout.php?plan=<?= urlencode($key) ?>">Choose <?= htmlspecialchars($plan['name'], ENT_QUOTES, 'UTF-8') ?></a><?php endif; ?>
     </div></section></div><?php endforeach; ?></div>
     <p class="text-secondary mt-4 mb-0">Checkout is simulated. No payment information is collected and no charges are made.</p>
 </div></section><?php page_end(); ?>

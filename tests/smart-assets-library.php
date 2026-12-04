@@ -25,7 +25,7 @@ function request(string $path, string $sid, ?array $data = null): array {
 $ownerEmail = $db->prepare('SELECT email FROM users WHERE id = ?'); $ownerEmail->execute([$users[0]]); $firstEmail = $ownerEmail->fetchColumn(); $ownerEmail->execute([$users[1]]); $secondEmail = $ownerEmail->fetchColumn();
 $headers = ['http' => ['ignore_errors' => true, 'header' => 'Cookie: smart_assets_session=' . $sessions[0] . "\r\n"]];
 $accountHtml = file_get_contents('http://127.0.0.1:18081/account.php?id=' . $users[1], false, stream_context_create($headers));
-if (!str_contains($http_response_header[0], '200') || !str_contains($accountHtml, $firstEmail) || str_contains($accountHtml, $secondEmail) || !str_contains($accountHtml, 'Tier 1') || !str_contains($accountHtml, 'login.php?page=forgot')) throw new RuntimeException('Account page or isolation failed');
+if (!str_contains($http_response_header[0], '200') || !str_contains($accountHtml, $firstEmail) || str_contains($accountHtml, $secondEmail) || !str_contains($accountHtml, 'Tier 1') || !str_contains($accountHtml, 'current_password')) throw new RuntimeException('Account page or isolation failed');
 $ctx = stream_context_create(['http' => ['ignore_errors' => true, 'follow_location' => 0]]);
 file_get_contents('http://127.0.0.1:18081/account.php', false, $ctx);
 if (!str_contains($http_response_header[0], '302')) throw new RuntimeException('Unauthenticated account access allowed');
