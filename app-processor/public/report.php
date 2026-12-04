@@ -35,7 +35,7 @@ try {
         ];
     }
     $db->commit();
-    header('Content-Disposition: attachment; filename="smart-storeage-report.' . $format . '"');
+    header('Content-Disposition: attachment; filename="smart-storage-report.' . $format . '"');
     if ($format === 'json') {
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode($records, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PRETTY_PRINT); exit;

@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $q->execute([$email, password_hash($password, PASSWORD_DEFAULT)]);
             $id = $q->fetchColumn();
             $token = issue_account_token($db, $id, 'verify');
-            send_account_link($email, 'Verify your Smart Storeage account', rtrim((string) getenv('APP_URL'), '/') . '/login.php?page=verify&token=' . $token);
+            send_account_link($email, 'Verify your Smart Storage account', rtrim((string) getenv('APP_URL'), '/') . '/login.php?page=verify&token=' . $token);
             $db->commit();
             $message = 'Check your email for a verification link.';
         } elseif ($page === 'login') {
@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $q->execute([$email]);
             if ($id = $q->fetchColumn()) {
                 $token = issue_account_token($db, $id, 'reset');
-                send_account_link($email, 'Reset your Smart Storeage password', rtrim((string) getenv('APP_URL'), '/') . '/login.php?page=reset&token=' . $token);
+                send_account_link($email, 'Reset your Smart Storage password', rtrim((string) getenv('APP_URL'), '/') . '/login.php?page=reset&token=' . $token);
             }
             $message = 'If the account exists, a reset link has been sent.';
         } elseif ($page === 'reset') {
@@ -83,7 +83,7 @@ if ($page === 'mfa' && isset($_SESSION['pending_user'], $_SESSION['pending_until
     if ($user && !$user['totp_confirmed_at']) {
         $secret = $user['totp_secret'] ?: (new PHPGangsta_GoogleAuthenticator())->createSecret(32);
         $db->prepare('UPDATE users SET totp_secret = COALESCE(totp_secret, ?) WHERE id = ?')->execute([$secret, $_SESSION['pending_user']]);
-        $issuer = 'Smart Storeage';
+        $issuer = 'Smart Storage';
         $qrUri = 'otpauth://totp/' . rawurlencode($issuer . ':' . $user['email'])
             . '?secret=' . rawurlencode($secret) . '&issuer=' . rawurlencode($issuer);
     }
