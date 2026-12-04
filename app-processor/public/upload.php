@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/shared/Auth.php';
 require dirname(__DIR__) . '/shared/StorageAdapter.php';
+require dirname(__DIR__) . '/shared/Quota.php';
 header('Content-Type: application/json');
 $db = connect_database();
 start_auth_session($db);
@@ -45,30 +46,22 @@ try {
     $id = $db->query('SELECT gen_random_uuid()')->fetchColumn();
     $filename = mb_scrub(str_replace("\0", '', $file['name']), 'UTF-8');
     $uri = $storage->uri($id, $filename);
-    $insert = $db->prepare(
-        'INSERT INTO assets (id, filename, mime_type, storage_uri, user_id) VALUES (?, ?, ?, ?, ?)'
-    );
-    $cloud = str_starts_with($uri, 'gs://');
-    if ($cloud) {
-        $insert->execute([$id, $filename, $mime, $uri, $userId]);
+    try {
+        reserve_asset($db, $id, $filename, $mime, $uri, $userId, (int) $file['size']);
+    } catch (QuotaException $exception) {
+        respond($exception->httpStatus, ['error' => $exception->getMessage()]);
     }
     try {
         $storage->store($file['tmp_name'], $uri, $mime);
     } catch (Throwable $exception) {
-        if ($cloud) {
-            $failed = $db->prepare(
-                "UPDATE assets SET status = 'FAILED', error_message = ?
-                 WHERE id = ? AND status = 'PENDING'"
-            );
-            $failed->execute([StorageAdapter::CLOUD_UPLOAD_FAILED, $id]);
-        }
+        // Even a failed cloud request can have created an object. Keep its reservation.
         throw $exception;
     }
-    if (!$cloud) {
-        $insert->execute([$id, $filename, $mime, $uri, $userId]);
-    }
+    $stored = $db->prepare("UPDATE assets SET storage_accounting_state = 'stored', status = CASE WHEN status = 'FAILED' AND error_message = ? THEN 'PENDING' ELSE status END, error_message = CASE WHEN status = 'FAILED' AND error_message = ? THEN NULL ELSE error_message END WHERE id = ?");
+    $stored->execute([StorageAdapter::CLOUD_UPLOAD_FAILED, StorageAdapter::CLOUD_UPLOAD_FAILED, $id]);
     respond(202, ['id' => $id, 'status' => 'PENDING']);
 } catch (Throwable $exception) {
+    if ($db->inTransaction()) { $db->rollBack(); }
     error_log($exception->getMessage());
     respond(500, ['error' => 'The upload could not be queued.']);
 }

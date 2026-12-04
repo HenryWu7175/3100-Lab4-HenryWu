@@ -49,6 +49,9 @@ try {
         $db->exec("GRANT USAGE ON SCHEMA public TO \"$runtimeRole\"");
         $db->exec("GRANT SELECT, INSERT, UPDATE ON TABLE public.assets TO \"$runtimeRole\"");
         $db->exec("GRANT SELECT, INSERT, UPDATE ON TABLE public.users TO \"$runtimeRole\"");
+        $db->exec("GRANT SELECT, INSERT ON TABLE public.tier_change_history TO \"$runtimeRole\"");
+        $db->exec("GRANT USAGE, SELECT ON SEQUENCE public.tier_change_history_id_seq TO \"$runtimeRole\"");
+        $db->exec("GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.collections, public.personal_tags, public.asset_collections, public.asset_personal_tags TO \"$runtimeRole\"");
         $db->exec("GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.auth_sessions TO \"$runtimeRole\"");
     }
     $db->commit();

@@ -42,7 +42,7 @@ try {
     $uri = 'gs://' . $bucket . '/' . $name;
     $claim = $db->prepare(<<<'SQL'
         UPDATE assets
-        SET status = 'PROCESSING', claim_token = gen_random_uuid(), error_message = NULL,
+        SET status = 'PROCESSING', storage_accounting_state = CASE WHEN storage_accounting_state = 'reserved' THEN 'stored' ELSE storage_accounting_state END, claim_token = gen_random_uuid(), error_message = NULL,
             claimed_until = now() + interval '5 minutes'
         WHERE id = :id AND storage_uri = :uri AND (
             status = 'PENDING'

@@ -4,10 +4,14 @@ const uploadMessage = document.querySelector('#upload-message');
 const statusMessage = document.querySelector('#status-message');
 const assets = document.querySelector('#assets');
 const detail = document.querySelector('#asset-detail');
+const filters = document.querySelector('#filters');
+const editor = document.querySelector('#asset-editor');
+const editForm = document.querySelector('#edit-asset');
+let timer;
 
-function assetRow(asset, state) {
+function assetRow(asset, state, organize = false) {
     const row = document.createElement('tr');
-    row.insertCell().textContent = asset.filename;
+    row.insertCell().textContent = (asset.favorite ? '? ' : '') + (asset.display_name || asset.filename);
     row.insertCell().textContent = state;
     const result = row.insertCell();
     if (asset.extracted_metadata) {
@@ -16,7 +20,7 @@ function assetRow(asset, state) {
         action.className = 'btn btn-sm btn-outline-secondary';
         action.textContent = 'View metadata';
         action.addEventListener('click', () => {
-            detail.querySelector('#detail-title').textContent = asset.filename;
+            detail.querySelector('#detail-title').textContent = asset.display_name || asset.filename;
             detail.querySelector('#detail-metadata').textContent = JSON.stringify(asset.extracted_metadata, null, 2);
             detail.showModal();
         });
@@ -24,22 +28,31 @@ function assetRow(asset, state) {
     } else {
         result.textContent = asset.error_message || '';
     }
+    if (organize) {
+        const action = document.createElement('button'); action.type = 'button'; action.className = 'btn btn-sm btn-outline-primary'; action.textContent = 'Organize';
+        action.addEventListener('click', () => {
+            editForm.elements.id.value = asset.id; editForm.elements.display_name.value = asset.display_name || '';
+            editForm.elements.notes.value = asset.notes || ''; editForm.elements.collections.value = asset.collections.join(', '); editForm.elements.tags.value = asset.tags.join(', '); editForm.elements.favorite.checked = asset.favorite;
+            document.querySelector('#edit-message').textContent = ''; editor.showModal();
+        });
+        row.insertCell().append(action);
+    }
     return row;
 }
 
 async function refreshAssets() {
     try {
-        const response = await fetch('status.php');
+        const response = await fetch('status.php?' + new URLSearchParams(new FormData(filters)));
         if (!response.ok) {
             throw new Error('Asset status is unavailable.');
         }
         const rows = await response.json();
-        assets.replaceChildren(...rows.map((asset) => assetRow(asset, asset.status)));
-        statusMessage.textContent = rows.length ? '' : 'No uploads yet.';
+        assets.replaceChildren(...rows.map((asset) => assetRow(asset, asset.status, true)));
+        statusMessage.textContent = rows.length ? '' : 'No assets match these filters.';
     } catch {
         statusMessage.textContent = 'Asset status is unavailable. Retrying…';
     } finally {
-        setTimeout(refreshAssets, 1000);
+        timer = setTimeout(refreshAssets, 3000);
     }
 }
 
@@ -62,6 +75,22 @@ form.addEventListener('submit', async (event) => {
     }
 });
 
+filters.addEventListener('change', () => { clearTimeout(timer); refreshAssets(); });
+filters.addEventListener('reset', () => { setTimeout(() => { clearTimeout(timer); refreshAssets(); }, 0); });
+document.querySelector('#edit-cancel').addEventListener('click', () => editor.close());
+editForm.addEventListener('submit', async (event) => {
+    event.preventDefault(); const message = document.querySelector('#edit-message');
+    try {
+        const response = await fetch('library.php', {method: 'POST', body: new FormData(editForm)}); const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not save changes.');
+        window.location.reload();
+    } catch (error) { message.textContent = error.message || 'Could not save changes.'; }
+});
+document.querySelectorAll('.delete-group').forEach((groupForm) => groupForm.addEventListener('submit', async (event) => {
+    event.preventDefault(); if (!window.confirm('Remove this item from all your assets?')) return;
+    try { const response = await fetch('library.php', {method: 'POST', body: new FormData(groupForm)}); const result = await response.json(); if (!response.ok) throw new Error(result.error); window.location.reload(); }
+    catch (error) { document.querySelector('#group-message').textContent = error.message || 'Could not remove item.'; }
+}));
 refreshAssets();
 
 const search = document.querySelector('#search');
