@@ -22,6 +22,13 @@ function request(string $path, string $sid, ?array $data = null): array {
     if ($body === false) throw new RuntimeException('HTTP request failed');
     preg_match('/ (\d{3}) /', $http_response_header[0], $match); return [(int)$match[1], json_decode($body, true)];
 }
+$ownerEmail = $db->prepare('SELECT email FROM users WHERE id = ?'); $ownerEmail->execute([$users[0]]); $firstEmail = $ownerEmail->fetchColumn(); $ownerEmail->execute([$users[1]]); $secondEmail = $ownerEmail->fetchColumn();
+$headers = ['http' => ['ignore_errors' => true, 'header' => 'Cookie: smart_assets_session=' . $sessions[0] . "\r\n"]];
+$accountHtml = file_get_contents('http://127.0.0.1:18081/account.php?id=' . $users[1], false, stream_context_create($headers));
+if (!str_contains($http_response_header[0], '200') || !str_contains($accountHtml, $firstEmail) || str_contains($accountHtml, $secondEmail) || !str_contains($accountHtml, 'Tier 1') || !str_contains($accountHtml, 'login.php?page=forgot')) throw new RuntimeException('Account page or isolation failed');
+$ctx = stream_context_create(['http' => ['ignore_errors' => true, 'follow_location' => 0]]);
+file_get_contents('http://127.0.0.1:18081/account.php', false, $ctx);
+if (!str_contains($http_response_header[0], '302')) throw new RuntimeException('Unauthenticated account access allowed');
 $save = ['csrf' => $token, 'action' => 'save', 'id' => $id, 'display_name' => '<My photo>', 'notes' => 'private notes', 'favorite' => '1', 'collections' => 'Trips', 'tags' => 'Bike'];
 [$status] = request('library.php', $sessions[0], $save); if ($status !== 200) throw new RuntimeException('Owner save failed: ' . $status);
 [$status, $rows] = request('status.php?favorite=1&type=image%2Fjpeg', $sessions[0]);

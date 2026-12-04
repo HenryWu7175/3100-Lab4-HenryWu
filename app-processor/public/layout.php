@@ -17,7 +17,7 @@ function page_start(string $title, bool $signedIn = false, bool $admin = false):
     <nav class="navbar bg-white border-bottom" aria-label="Main navigation"><div class="container">
         <a class="navbar-brand fw-bold" href="index.php"><span class="brand-mark">SA</span> Smart Assets</a>
         <?php if ($signedIn): ?>
-            <div class="d-flex align-items-center gap-3"><a class="nav-link" href="index.php">Dashboard</a><?php if ($admin): ?><a class="nav-link" href="admin.php">Admin</a><?php endif; ?>
+            <div class="d-flex flex-wrap align-items-center gap-3"><a class="nav-link" href="index.php">Dashboard</a><a class="nav-link" href="account.php">Account</a><?php if ($admin): ?><a class="nav-link" href="admin.php">Admin</a><?php endif; ?>
             <form action="logout.php" method="post"><input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf'], ENT_QUOTES, 'UTF-8') ?>"><button class="btn btn-outline-secondary">Sign out</button></form>
             </div>
         <?php else: ?><a class="nav-link" href="login.php">Sign in</a><?php endif; ?>
