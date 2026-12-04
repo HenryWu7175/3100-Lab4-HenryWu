@@ -33,13 +33,13 @@ page_start('Dashboard', true, user_is_admin($db, $userId));
             </aside>
         </div>
     </div>
-    <?php if (getenv('AI_MODE') === 'VERTEX'): ?>
         <section class="card card-body mb-4">
             <h2 class="h4">Search assets</h2>
+            <?php if (getenv('AI_MODE') !== 'VERTEX'): ?><p class="text-secondary">Running searches requires Vertex AI.</p><?php endif; ?>
             <form id="search" action="search.php" method="post" enctype="multipart/form-data">
                 <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf'], ENT_QUOTES, 'UTF-8') ?>">
                 <label class="form-label" for="query">Search text</label>
-                <input class="form-control mb-3" id="query" name="q" maxlength="1000">
+                <input class="form-control mb-3" id="query" name="q" maxlength="1000" list="search-history" autocomplete="off"><datalist id="search-history"></datalist>
                 <label class="form-label" for="query-image">Or choose a query image</label>
                 <input class="form-control mb-3" id="query-image" name="query_image" type="file" accept=".jpg,.jpeg,.png">
                 <label class="form-label" for="search-mode">Search mode</label>
@@ -57,7 +57,10 @@ page_start('Dashboard', true, user_is_admin($db, $userId));
                 </table>
             </div>
         </section>
-    <?php endif; ?>
+    <section class="card card-body mb-4" aria-labelledby="usage-title"><h2 class="h4 mb-3" id="usage-title">Your usage</h2>
+        <p id="usage-summary" role="status">Loading usage?</p><p id="usage-warning" class="text-warning-emphasis" role="status"></p>
+        <div class="row"><div class="col-md-6"><h3 class="h6 mt-0">Processing status</h3><ul id="usage-status"></ul></div><div class="col-md-6"><h3 class="h6 mt-0">File types</h3><ul id="usage-types"></ul></div></div>
+    </section>
     <h2 class="h4">My library</h2>
     <form id="filters" class="card card-body bg-body-tertiary mb-3"><div class="row g-2">
         <div class="col-md-3"><label class="form-label" for="filter-type">File type</label><select class="form-select" id="filter-type" name="type"><option value="">All types</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="application/pdf">PDF</option><option value="audio/mpeg">MP3</option><option value="audio/wav">WAV</option></select></div>

@@ -71,7 +71,16 @@ try {
     } else {
         $vector = $textOnly ? $vertex->textEmbedding($query, true) : $vertex->multimodalTextEmbedding($query);
     }
-    search_response(200, search_assets($db, $vector, $textOnly, $userId));
+    $results = search_assets($db, $vector, $textOnly, $userId);
+    if (!$hasImage) {
+        try {
+            $history = $db->prepare('INSERT INTO search_history (user_id, query_text, searched_at) VALUES (?, ?, now()) ON CONFLICT (user_id, query_text) DO UPDATE SET searched_at = EXCLUDED.searched_at');
+            $history->execute([$userId, $query]);
+        } catch (Throwable $historyError) {
+            error_log('Search history: ' . $historyError->getMessage());
+        }
+    }
+    search_response(200, $results);
 } catch (\Google\ApiCore\ApiException $exception) {
     error_log($exception->getMessage());
     [$status, $message] = match ($exception->getStatus()) {

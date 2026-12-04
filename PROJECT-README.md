@@ -150,3 +150,9 @@ After applying migrations, stop the app and all workers so no upload or object c
 After migration `006_personal_library.sql`, each owner can choose the **Edit** icon on an asset to set a display name, private notes, favorite, collections, and personal tags. The original filename and storage object remain unchanged. Separate collection and tag names with commas; entering a new name creates it. Use the library filters to narrow assets, and **Manage collections and personal tags** to remove a group from all of your assets. These personal tags are separate from AI-generated metadata.
 
 The date filters use the database session timezone. The local and Cloud SQL deployment defaults are UTC.
+
+## Search history and usage
+
+Successful text searches appear in a private search-history dropdown when the search field is focused; suggestions narrow as the user types. Image searches are not saved. Previously saved text queries are carried into history by migration `008_search_history.sql`. Running a search requires Vertex AI mode.
+
+The usage panel shows stored bytes, reserved upload capacity, the tier allowance, upload records, and status and file-type breakdowns. Unknown asset sizes are called out as incomplete and prevent uploads until reconciliation. Byte limits use decimal units.

@@ -79,6 +79,7 @@ form.addEventListener('submit', async (event) => {
         uploadMessage.textContent = error.message || 'Upload failed.';
     } finally {
         button.disabled = false;
+        loadUsage();
     }
 });
 
@@ -119,6 +120,7 @@ if (search) {
             results.tBodies[0].replaceChildren(...rows.map((asset) => assetRow(asset, asset.similarity.toFixed(3))));
             results.hidden = rows.length === 0;
             searchMessage.textContent = rows.length ? '' : 'No indexed assets found.';
+            loadSearchHistory();
         } catch (error) {
             searchMessage.textContent = error.message || 'Search failed.';
         } finally {
@@ -126,3 +128,28 @@ if (search) {
         }
     });
 }
+
+async function loadSearchHistory() {
+    try {
+        const response = await fetch('search-history.php');
+        if (!response.ok) return;
+        const history = await response.json();
+        const list = document.querySelector('#search-history');
+        list.replaceChildren(...history.map((query) => { const option = document.createElement('option'); option.value = query; return option; }));
+    } catch { /* Search remains usable if history is unavailable. */ }
+}
+async function loadUsage() {
+    const summary = document.querySelector('#usage-summary');
+    try {
+        const response = await fetch('usage.php'); if (!response.ok) throw new Error(); const data = await response.json();
+        const format = (bytes) => { const n = Number(bytes); if (n < 1000000) return n.toLocaleString() + ' bytes'; if (n < 1000000000) return (n / 1000000).toLocaleString(undefined, {maximumFractionDigits: 2}) + ' MB'; return (n / 1000000000).toLocaleString(undefined, {maximumFractionDigits: 3}) + ' GB'; };
+        const reserved = Number(data.reserved_bytes); summary.textContent = format(data.stored_bytes) + ' stored of ' + format(data.allowance_bytes) + ' ? ' + data.upload_count + ' uploads' + (reserved ? ' ? ' + format(reserved) + ' reserved' : '');
+        document.querySelector('#usage-warning').textContent = Number(data.unknown_count) ? 'Storage usage is incomplete: ' + data.unknown_count + ' asset(s) need reconciliation. Uploads are blocked until then.' : '';
+        for (const [selector, values, field] of [['#usage-status', data.statuses, 'status'], ['#usage-types', data.types, 'mime_type']]) {
+            const list = document.querySelector(selector); list.replaceChildren();
+            if (!values.length) { const li = document.createElement('li'); li.textContent = 'None yet'; list.append(li); }
+            for (const value of values) { const li = document.createElement('li'); li.textContent = value[field] + ': ' + value.count; list.append(li); }
+        }
+    } catch { summary.textContent = 'Usage is unavailable.'; }
+}
+loadSearchHistory(); loadUsage();
