@@ -36,3 +36,20 @@ form .btn { margin-top: .75rem; }
 .asset-audio-icon { place-items: center; color: #3159cc; font-size: 2rem; }
 .upgrade-dialog { width: min(90%, 480px); border-radius: 18px; color: #243047; }
 .upgrade-dialog::backdrop { background: rgba(20, 30, 50, .55); }
+
+.sign-in-dialog {
+    width: min(calc(100% - 2rem), 440px);
+    border-radius: 18px;
+    color: #243047;
+}
+.sign-in-dialog::backdrop { background: rgba(20, 30, 50, .55); }
+.sign-in-dialog-body { padding: 1.5rem; }
+.sign-in-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .75rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #dce3f0;
+    background: #f7f9fc;
+}

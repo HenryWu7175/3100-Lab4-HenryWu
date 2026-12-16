@@ -8,6 +8,21 @@ $db = connect_database();
 start_auth_session($db);
 header('Cache-Control: no-store');
 $page = $_GET['page'] ?? 'login';
+if ($page === 'guest') {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        header('Allow: POST');
+        http_response_code(405);
+        exit;
+    }
+    require_csrf();
+    if (!session_regenerate_id(true)) {
+        http_response_code(500);
+        exit('Guest access is temporarily unavailable.');
+    }
+    $_SESSION = ['csrf' => bin2hex(random_bytes(32)), 'role' => 'guest'];
+    header('Location: index.php', true, 303);
+    exit;
+}
 if (!in_array($page, ['login', 'register', 'verify', 'mfa', 'forgot', 'reset'], true)) { http_response_code(404); exit; }
 $message = '';
 $token = is_string($_GET['token'] ?? null) ? $_GET['token'] : '';
@@ -101,5 +116,11 @@ page_start($titles[$page]);
 <?php if (in_array($page, ['login', 'register', 'reset'], true)): ?><label for="password" class="form-label">Password</label><input id="password" class="form-control mb-3" name="password" type="password" required autocomplete="<?= $page === 'login' ? 'current-password' : 'new-password' ?>"><?php if ($page !== 'login'): ?><p class="form-text">Use at least 12 characters.</p><?php endif; ?><?php endif; ?>
 <?php if ($page === 'mfa'): ?><?php if ($secret): ?><p>Scan this code with Google Authenticator or another authenticator app.</p><div class="qr-container"><div id="qrcode"></div></div><p>Or enter the setup key manually: <code class="token-box"><?= h($secret) ?></code></p><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script>if (typeof QRCode !== 'undefined') { new QRCode(document.getElementById('qrcode'), {text: <?= json_encode($qrUri, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>, width: 200, height: 200}); }</script><?php else: ?><p>Enter the current six-digit code from your authenticator app.</p><?php endif; ?><label for="code" class="form-label">Authenticator code</label><input id="code" class="form-control mb-3" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required><?php endif; ?>
 <?php if ($page === 'reset'): ?><input type="hidden" name="token" value="<?= h($token) ?>"><?php endif; ?><button class="btn btn-primary"><?= h(['login' => 'Sign in', 'register' => 'Create account', 'mfa' => 'Verify code', 'forgot' => 'Send reset link', 'reset' => 'Update password'][$page]) ?></button></form><?php endif; ?>
+<?php if ($page === 'login'): ?>
+<form class="mt-3" action="login.php?page=guest" method="post">
+    <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
+    <button class="btn btn-outline-primary" type="submit">Continue as guest</button>
+</form>
+<?php endif; ?>
 <nav class="mt-4 d-flex flex-wrap gap-3" aria-label="Account navigation"><a href="login.php">Sign in</a><a href="login.php?page=register">Register</a><a href="login.php?page=forgot">Reset password</a></nav>
 </div></section><?php page_end(); ?>

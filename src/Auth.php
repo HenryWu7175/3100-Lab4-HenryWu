@@ -28,8 +28,25 @@ function start_auth_session(PDO $db): void
     $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 }
 
+function session_is_guest(): bool
+{
+    return ($_SESSION['role'] ?? null) === 'guest';
+}
+
 function require_user(bool $json = false): string
 {
+    if (session_is_guest()) {
+        http_response_code(403);
+        if ($json) {
+            header('Content-Type: application/json');
+            echo json_encode(['error' => 'Sign in to use this feature.']);
+        } else {
+            header('Content-Type: text/plain; charset=UTF-8');
+            echo 'Sign in to use this feature.';
+        }
+        exit;
+    }
+
     $user = $_SESSION['user_id'] ?? null;
     if (!is_string($user) || $user === '') {
         if ($json) {
